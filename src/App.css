@@ -1,0 +1,61 @@
+body {
+  background-color: #f0f2f5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+.app-container {
+  max-width: 480px; /* Typical  smartphone width */
+  margin: 0 auto;
+  padding: 16px;
+  background-color: #ffffff;
+  min-height: 100vh;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1890ff; /* antd blue */
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #1890ff;
+}
+
+.calculate-button-container {
+  margin-top: 24px;
+}
+
+/* Specific classes for list items */
+.location-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.location-text {
+  flex-grow: 1;
+  margin-left: 8px;
+}
+
+.location-actions button {
+  margin-left: 8px;
+}
+
+.result-text {
+  margin-top: 4px;
+  font-size: 0.9em;
+  color: #555;
+}
+
+.traffic-good {
+  color: #52c41a; /* green */
+}
+
+.traffic-medium {
+  color: #faad14; /* orange */
+}
+
+.traffic-bad {
+  color: #f5222d; /* red */
+}
