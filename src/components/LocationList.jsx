@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { List, Button, Input, Radio, Modal, Form, Space, Tooltip } from 'antd';
+import { List, Button, Radio, Modal, Form, Space, Tooltip } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, EnvironmentOutlined, ReloadOutlined } from '@ant-design/icons';
 
 const LocationList = ({
@@ -18,27 +18,45 @@ const LocationList = ({
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingLocation, setEditingLocation] = useState(null);
   const [form] = Form.useForm();
-  const autocompleteInput = useRef(null);
-  const autocomplete = useRef(null);
+  
+  // CHANGE: This ref will now point to the <gmp-place-autocomplete> element
+  const autocompleteInputRef = useRef(null);
 
   useEffect(() => {
-    if (isApiLoaded && isModalVisible && autocompleteInput.current) {
-      autocomplete.current = new window.google.maps.places.Autocomplete(
-        autocompleteInput.current.input,
-        {
-          fields: ["address_components", "geometry", "icon", "name", "formatted_address"],
-          types: ["address"],
+    // The logic now focuses on adding an event listener to the new element
+    if (isApiLoaded && isModalVisible && autocompleteInputRef.current) {
+      const autocompleteElement = autocompleteInputRef.current;
+      
+      // Function to handle the change of location
+      const handlePlaceChange = (event) => {
+        const place = event.detail.place;
+        if (place && place.formatted_address) {
+          // Update of the value of the antd form manually
+          form.setFieldsValue({ address: place.formatted_address });
         }
-      );
-      autocomplete.current.addListener("place_changed", () => {
-        const place = autocomplete.current.getPlace();
-        form.setFieldsValue({ address: place.formatted_address });
-      });
+      };
+
+      // Added the new listener type
+      autocompleteElement.addEventListener('gmp-placechange', handlePlaceChange);
+
+      // When editing, the initial value to the element is set
+      if (editingLocation) {
+        autocompleteElement.value = editingLocation.address;
+      } else {
+        autocompleteElement.value = ""; // Clean up for "Add New" mode
+      }
+      
+      // Cleanup function to avoid memory leaks
+      return () => {
+        autocompleteElement.removeEventListener('gmp-placechange', handlePlaceChange);
+      };
     }
-  }, [isApiLoaded, isModalVisible]);
+  }, [isApiLoaded, isModalVisible, editingLocation, form]);
+
 
   const showModal = (location = null) => {
     setEditingLocation(location);
+    // Now, the initial value of the form will be set to the useEffect 
     form.setFieldsValue({
       address: location ? location.address : '',
     });
@@ -78,6 +96,7 @@ const LocationList = ({
               icon={<ReloadOutlined />}
               onClick={onRefreshCurrentLocation}
               type="text"
+              loading={item.isLoading} // Now assume that can pass a loading state
             />
           </Tooltip>
         </List.Item>
@@ -87,14 +106,14 @@ const LocationList = ({
     // For saved origins and destinations
     return (
       <List.Item className="location-item">
-        <Space>
-          {type === 'origin' ? <Radio value={item.key}>{item.address}</Radio> : <strong>{item.address}</strong>}
-          {item.duration && (
-            <div className="result-text">
-              <p>Normal: {item.duration.text}</p>
-              <p className={item.trafficClassName}>Con Tráfico: {item.durationInTraffic.text}</p>
-            </div>
-          )}
+        <Space direction="vertical" style={{ alignItems: 'flex-start' }}>
+            {type === 'origin' ? <Radio value={item.key}>{item.address}</Radio> : <strong>{item.address}</strong>}
+            {item.duration && (
+                <div className="result-text">
+                    <span>Normal: {item.duration.text}</span>
+                    <span style={{ marginLeft: '10px' }} className={item.trafficClassName}>Con Tráfico: {item.durationInTraffic.text}</span>
+                </div>
+            )}
         </Space>
         <Space className="location-actions">
           <Tooltip title="Editar">
@@ -112,7 +131,7 @@ const LocationList = ({
     <div>
       <h2 className="section-title">{title}</h2>
       {type === 'origin' ? (
-        <Radio.Group onChange={(e) => onSelect(e.target.value)} value={selectedKey}>
+        <Radio.Group onChange={(e) => onSelect(e.target.value)} value={selectedKey} style={{ width: '100%' }}>
           <List
             bordered
             dataSource={locations}
@@ -147,14 +166,22 @@ const LocationList = ({
         onCancel={handleCancel}
         okText="Guardar"
         cancelText="Cancelar"
+        destroyOnClose // ensures that the internal state is reset upon shutdown
       >
         <Form form={form} layout="vertical" name="location_form">
           <Form.Item
             name="address"
             label="Dirección"
-            rules={[{ required: true, message: 'Por favor ingrese una dirección' }]}
+            rules={[{ required: true, message: 'Por favor, seleccione una dirección válida' }]}
           >
-            <Input ref={autocompleteInput} placeholder="Escriba y seleccione una dirección válida" />
+            {/* MAJOR CHANGE:
+              Ant Design's <Input> has been replaced with Google's Web Component.
+              Now, the reference and a placeholder is passed
+            */}
+            <gmp-place-autocomplete
+              ref={autocompleteInputRef}
+              placeholder="Escriba y seleccione una dirección"
+            ></gmp-place-autocomplete>
           </Form.Item>
         </Form>
       </Modal>

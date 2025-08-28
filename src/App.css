@@ -59,3 +59,14 @@ body {
 .traffic-bad {
   color: #f5222d; /* red */
 }
+
+/*
+* GOOGLE MAPS AUTOCOMPLETE Z-INDEX 
+* This code ensures that the address suggestion list appears
+* above other components such as Ant Design modals.
+*/
+.pac-container {
+    /* The default z-index for Ant Design modals is 1000.
+     We need a higher value. 1050 is safe. */
+    z-index: 1050 !important;
+}
