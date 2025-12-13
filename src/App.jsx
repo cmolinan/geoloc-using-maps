@@ -5,8 +5,8 @@ import LocationList from './components/LocationList';
 import './App.css';
 
 // --- Configuration constants ---
-const MAX_SAVED_ORIGINS = 10;
-const MAX_DESTINATIONS = 10;
+const MAX_SAVED_ORIGINS = 20;
+const MAX_DESTINATIONS = 20;
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 const App = () => {
